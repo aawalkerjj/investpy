@@ -74,3 +74,16 @@ def test_environment_variable(recorder, monkeypatch):
 def test_set_bypass_rejects_bad_url():
     with pytest.raises(ValueError):
         http.set_bypass("127.0.0.1:8000")
+
+
+def test_token_is_sent_only_with_a_bypass(recorder, monkeypatch):
+    monkeypatch.delenv("INVESTPY_BYPASS_TOKEN", raising=False)
+    http.set_bypass("http://127.0.0.1:8000", token="secret")
+    http.get("https://www.investing.com/x", headers={"User-Agent": "u"})
+    http.get("https://example.com/y", headers={})
+    assert recorder[0][2]["headers"]["x-auth-token"] == "secret"
+    assert "x-auth-token" not in recorder[1][2].get("headers", {})
+    http.set_bypass("http://127.0.0.1:8000")
+    monkeypatch.setenv("INVESTPY_BYPASS_TOKEN", "fromenv")
+    http.get("https://www.investing.com/x", headers={})
+    assert recorder[2][2]["headers"]["x-auth-token"] == "fromenv"
