@@ -93,6 +93,7 @@ from .indices import (
 )
 from .news import economic_calendar
 from .search import search_quotes
+from .utils.http import get_bypass, set_bypass
 from .stocks import (
     get_stock_company_profile,
     get_stock_countries,
