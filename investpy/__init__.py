@@ -91,6 +91,7 @@ from .indices import (
     get_indices_overview,
     search_indices,
 )
+from .instrument import get_instrument, get_instrument_historical_data
 from .news import economic_calendar
 from .search import search_quotes
 from .utils.http import get_bypass, set_bypass
