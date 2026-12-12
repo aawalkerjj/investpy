@@ -3,12 +3,10 @@
 
 import json
 import warnings
-from datetime import date, datetime, timedelta
-from random import randint
+from datetime import datetime
 
 import pandas as pd
 import pkg_resources
-import pytz
 from investpy.utils import http
 from lxml.html import fromstring
 from unidecode import unidecode
@@ -20,6 +18,7 @@ from .data.commodities_data import (
     commodity_groups_list,
 )
 from .utils.data import Data
+from .utils.history import fetch, fetch_recent
 from .utils.extra import random_user_agent
 
 
@@ -314,10 +313,6 @@ def get_commodity_recent_data(
 
         commodities = commodities[commodities["country"] == country]
 
-    full_name = commodities.loc[
-        (commodities["name"].apply(unidecode).str.lower() == commodity).idxmax(),
-        "full_name",
-    ]
     id_ = commodities.loc[
         (commodities["name"].apply(unidecode).str.lower() == commodity).idxmax(), "id"
     ]
@@ -330,100 +325,40 @@ def get_commodity_recent_data(
         "currency",
     ]
 
-    header = full_name + " Historical Data"
+    rows = fetch_recent(id_, interval)
 
-    params = {
-        "curr_id": id_,
-        "smlID": str(randint(1000000, 99999999)),
-        "header": header,
-        "interval_sec": interval.capitalize(),
-        "sort_col": "date",
-        "sort_ord": "DESC",
-        "action": "historical_data",
-    }
+    if not rows:
+        raise IndexError("ERR#0080: commodity information unavailable or not found.")
 
-    head = {
-        "User-Agent": random_user_agent(),
-        "X-Requested-With": "XMLHttpRequest",
-        "Accept": "text/html",
-        "Accept-Encoding": "gzip, deflate",
-        "Connection": "keep-alive",
-    }
-
-    url = "https://www.investing.com/instruments/HistoricalDataAjax"
-
-    req = http.post(url, headers=head, data=params)
-
-    if req.status_code != 200:
-        raise ConnectionError(
-            "ERR#0015: error " + str(req.status_code) + ", try again later."
+    result = [
+        Data(
+            row["Date"],
+            row["Open"],
+            row["High"],
+            row["Low"],
+            row["Close"],
+            row["Volume"],
+            currency,
+            None,
         )
+        for row in rows
+    ]
 
-    root_ = fromstring(req.text)
-    path_ = root_.xpath(".//table[@id='curr_table']/tbody/tr")
-    result = list()
+    if order in ["ascending", "asc"]:
+        result = result[::-1]
 
-    if path_:
-        for elements_ in path_:
-            if elements_.xpath(".//td")[0].text_content() == "No results found":
-                raise IndexError(
-                    "ERR#0080: commodity information unavailable or not found."
-                )
+    if as_json is True:
+        json_ = {
+            "name": name,
+            "recent": [value.commodity_as_json() for value in result],
+        }
 
-            info = []
+        return json.dumps(json_, sort_keys=False)
+    elif as_json is False:
+        df = pd.DataFrame.from_records([value.commodity_to_dict() for value in result])
+        df.set_index("Date", inplace=True)
 
-            for nested_ in elements_.xpath(".//td"):
-                info.append(nested_.get("data-real-value"))
-
-            commodity_date = datetime.strptime(
-                str(
-                    datetime.fromtimestamp(int(info[0]), tz=pytz.timezone("GMT")).date()
-                ),
-                "%Y-%m-%d",
-            )
-
-            commodity_close = float(info[1].replace(",", ""))
-            commodity_open = float(info[2].replace(",", ""))
-            commodity_high = float(info[3].replace(",", ""))
-            commodity_low = float(info[4].replace(",", ""))
-
-            commodity_volume = int(info[5])
-
-            result.insert(
-                len(result),
-                Data(
-                    commodity_date,
-                    commodity_open,
-                    commodity_high,
-                    commodity_low,
-                    commodity_close,
-                    commodity_volume,
-                    currency,
-                    None,
-                ),
-            )
-
-        if order in ["ascending", "asc"]:
-            result = result[::-1]
-        elif order in ["descending", "desc"]:
-            result = result
-
-        if as_json is True:
-            json_ = {
-                "name": name,
-                "recent": [value.commodity_as_json() for value in result],
-            }
-
-            return json.dumps(json_, sort_keys=False)
-        elif as_json is False:
-            df = pd.DataFrame.from_records(
-                [value.commodity_to_dict() for value in result]
-            )
-            df.set_index("Date", inplace=True)
-
-            return df
-    else:
-        raise RuntimeError("ERR#0004: data retrieval error while scraping.")
+        return df
 
 
 def get_commodity_historical_data(
@@ -574,43 +509,6 @@ def get_commodity_historical_data(
             " 'dd/mm/yyyy'."
         )
 
-    date_interval = {
-        "intervals": [],
-    }
-
-    flag = True
-
-    while flag is True:
-        diff = end_date.year - start_date.year
-
-        if diff > 19:
-            obj = {
-                "start": start_date.strftime("%m/%d/%Y"),
-                "end": start_date.replace(year=start_date.year + 19).strftime(
-                    "%m/%d/%Y"
-                ),
-            }
-
-            date_interval["intervals"].append(obj)
-
-            start_date = start_date.replace(year=start_date.year + 19) + timedelta(
-                days=1
-            )
-        else:
-            obj = {
-                "start": start_date.strftime("%m/%d/%Y"),
-                "end": end_date.strftime("%m/%d/%Y"),
-            }
-
-            date_interval["intervals"].append(obj)
-
-            flag = False
-
-    interval_limit = len(date_interval["intervals"])
-    interval_counter = 0
-
-    data_flag = False
-
     resource_package = "investpy"
     resource_path = "/".join(("resources", "commodities.csv"))
     if pkg_resources.resource_exists(resource_package, resource_path):
@@ -658,10 +556,6 @@ def get_commodity_historical_data(
 
         commodities = commodities[commodities["country"] == country]
 
-    full_name = commodities.loc[
-        (commodities["name"].apply(unidecode).str.lower() == commodity).idxmax(),
-        "full_name",
-    ]
     id_ = commodities.loc[
         (commodities["name"].apply(unidecode).str.lower() == commodity).idxmax(), "id"
     ]
@@ -674,130 +568,40 @@ def get_commodity_historical_data(
         "currency",
     ]
 
-    header = full_name + " Historical Data"
+    rows = fetch(id_, start_date, end_date, interval)
 
-    final = list()
+    if not rows:
+        raise IndexError("ERR#0080: commodity information unavailable or not found.")
 
-    for index in range(len(date_interval["intervals"])):
-        interval_counter += 1
+    result = [
+        Data(
+            row["Date"],
+            row["Open"],
+            row["High"],
+            row["Low"],
+            row["Close"],
+            row["Volume"],
+            currency,
+            None,
+        )
+        for row in rows
+    ]
 
-        params = {
-            "curr_id": id_,
-            "smlID": str(randint(1000000, 99999999)),
-            "header": header,
-            "st_date": date_interval["intervals"][index]["start"],
-            "end_date": date_interval["intervals"][index]["end"],
-            "interval_sec": interval.capitalize(),
-            "sort_col": "date",
-            "sort_ord": "DESC",
-            "action": "historical_data",
-        }
-
-        head = {
-            "User-Agent": random_user_agent(),
-            "X-Requested-With": "XMLHttpRequest",
-            "Accept": "text/html",
-            "Accept-Encoding": "gzip, deflate",
-            "Connection": "keep-alive",
-        }
-
-        url = "https://www.investing.com/instruments/HistoricalDataAjax"
-
-        req = http.post(url, headers=head, data=params)
-
-        if req.status_code != 200:
-            raise ConnectionError(
-                "ERR#0015: error " + str(req.status_code) + ", try again later."
-            )
-
-        if not req.text:
-            continue
-
-        root_ = fromstring(req.text)
-        path_ = root_.xpath(".//table[@id='curr_table']/tbody/tr")
-
-        result = list()
-
-        if path_:
-            for elements_ in path_:
-                if elements_.xpath(".//td")[0].text_content() == "No results found":
-                    if interval_counter < interval_limit:
-                        data_flag = False
-                    else:
-                        raise IndexError(
-                            "ERR#0080: commodity information unavailable or not found."
-                        )
-                else:
-                    data_flag = True
-
-                info = []
-
-                for nested_ in elements_.xpath(".//td"):
-                    info.append(nested_.get("data-real-value"))
-
-                if data_flag is True:
-                    commodity_date = datetime.strptime(
-                        str(
-                            datetime.fromtimestamp(
-                                int(info[0]), tz=pytz.timezone("GMT")
-                            ).date()
-                        ),
-                        "%Y-%m-%d",
-                    )
-
-                    commodity_close = float(info[1].replace(",", ""))
-                    commodity_open = float(info[2].replace(",", ""))
-                    commodity_high = float(info[3].replace(",", ""))
-                    commodity_low = float(info[4].replace(",", ""))
-
-                    commodity_volume = int(info[5])
-
-                    result.insert(
-                        len(result),
-                        Data(
-                            commodity_date,
-                            commodity_open,
-                            commodity_high,
-                            commodity_low,
-                            commodity_close,
-                            commodity_volume,
-                            currency,
-                            None,
-                        ),
-                    )
-
-            if data_flag is True:
-                if order in ["ascending", "asc"]:
-                    result = result[::-1]
-                elif order in ["descending", "desc"]:
-                    result = result
-
-                if as_json is True:
-                    json_list = [value.commodity_as_json() for value in result]
-
-                    final.append(json_list)
-                elif as_json is False:
-                    df = pd.DataFrame.from_records(
-                        [value.commodity_to_dict() for value in result]
-                    )
-                    df.set_index("Date", inplace=True)
-
-                    final.append(df)
-
-        else:
-            raise RuntimeError("ERR#0004: data retrieval error while scraping.")
-
-    if order in ["descending", "desc"]:
-        final.reverse()
+    if order in ["ascending", "asc"]:
+        result = result[::-1]
 
     if as_json is True:
         json_ = {
             "name": name,
-            "historical": [value for json_list in final for value in json_list],
+            "historical": [value.commodity_as_json() for value in result],
         }
+
         return json.dumps(json_, sort_keys=False)
     elif as_json is False:
-        return pd.concat(final)
+        df = pd.DataFrame.from_records([value.commodity_to_dict() for value in result])
+        df.set_index("Date", inplace=True)
+
+        return df
 
 
 def get_commodity_information(commodity, country=None, as_json=False):

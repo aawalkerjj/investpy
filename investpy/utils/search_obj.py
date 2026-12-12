@@ -2,16 +2,14 @@
 # See LICENSE for details.
 
 import json
-from datetime import date, datetime, timedelta
-from random import randint
+from datetime import datetime
 
 import pandas as pd
-import pytz
 from investpy.utils import http
 from lxml.html import fromstring
 
 from .constant import FUNDS_INTERVAL_FILTERS, INTERVAL_FILTERS, OUTDATED2UPDATED
-from .data import Data
+from .history import fetch, fetch_recent
 from .extra import random_user_agent
 
 
@@ -78,18 +76,8 @@ class SearchObj(object):
 
         """
 
-        if self.pair_type in ["stocks", "funds", "etfs", "currencies", "certificates"]:
-            header = f"{self.symbol} Historical Data"
-            headers, params = self._prepare_request(header)
-        elif self.pair_type in ["bonds"]:
-            header = f"{self.name} Bond Yield Historical Data"
-            headers, params = self._prepare_request(header)
-        elif self.pair_type in ["indices", "commodities", "cryptos", "fxfutures"]:
-            header = f"{self.name} Historical Data"
-            headers, params = self._prepare_request(header)
-
         self.data = self._data_retrieval(
-            product=self.pair_type, headers=headers, params=params
+            product=self.pair_type, rows=fetch_recent(self.id_)
         )
         self._convert2df()
         return self.data
@@ -142,41 +130,9 @@ class SearchObj(object):
                 " 'dd/mm/yyyy'."
             )
 
-        if self.pair_type in ["stocks", "funds", "etfs", "currencies", "certificates"]:
-            header = f"{self.symbol} Historical Data"
-        elif self.pair_type in ["bonds"]:
-            header = f"{self.name} Bond Yield Historical Data"
-        elif self.pair_type in ["indices", "commodities", "cryptos", "fxfutures"]:
-            header = f"{self.name} Historical Data"
-
-        if to_date.year - from_date.year > 19:
-            intervals = self._calculate_intervals(from_date, to_date)
-
-            self.data = list()
-
-            for interval in intervals:
-                headers, params = self._prepare_historical_request(
-                    header=header, from_date=interval["from"], to_date=interval["to"]
-                )
-                try:
-                    self.data += self._data_retrieval(
-                        product=self.pair_type, headers=headers, params=params
-                    )
-                except:
-                    continue
-
-            if len(self.data) < 1:
-                raise IndexError("ERR#0033: information unavailable or not found.")
-        else:
-            headers, params = self._prepare_historical_request(
-                header=header,
-                from_date=from_date.strftime("%m/%d/%Y"),
-                to_date=to_date.strftime("%m/%d/%Y"),
-            )
-            self.data = self._data_retrieval(
-                product=self.pair_type, headers=headers, params=params
-            )
-
+        self.data = self._data_retrieval(
+            product=self.pair_type, rows=fetch(self.id_, from_date, to_date)
+        )
         self._convert2df()
         return self.data
 
@@ -465,145 +421,23 @@ class SearchObj(object):
         self.default_currency = path_[-1].text_content().strip()
         return self.default_currency
 
-    def _prepare_request(self, header):
-        headers = {
-            "User-Agent": random_user_agent(),
-            "X-Requested-With": "XMLHttpRequest",
-            "Accept": "text/html",
-            "Accept-Encoding": "gzip, deflate",
-            "Connection": "keep-alive",
-        }
+    def _data_retrieval(self, product, rows):
+        if not rows:
+            raise IndexError("ERR#0033: information unavailable or not found.")
 
-        params = {
-            "curr_id": self.id_,
-            "smlID": str(randint(1000000, 99999999)),
-            "header": header,
-            "interval_sec": "Daily",
-            "sort_col": "date",
-            "sort_ord": "DESC",
-            "action": "historical_data",
-        }
+        columns = ["Date", "Open", "High", "Low", "Close"]
+        if product in [
+            "stocks",
+            "etfs",
+            "indices",
+            "cryptos",
+            "commodities",
+            "fxfutures",
+        ]:
+            columns.append("Volume")
+        columns.append("Change Pct")
 
-        return headers, params
-
-    def _prepare_historical_request(self, header, from_date, to_date):
-        headers = {
-            "User-Agent": random_user_agent(),
-            "X-Requested-With": "XMLHttpRequest",
-            "Accept": "text/html",
-            "Accept-Encoding": "gzip, deflate",
-            "Connection": "keep-alive",
-        }
-
-        params = {
-            "curr_id": self.id_,
-            "smlID": str(randint(1000000, 99999999)),
-            "header": header,
-            "st_date": from_date,
-            "end_date": to_date,
-            "interval_sec": "Daily",
-            "sort_col": "date",
-            "sort_ord": "DESC",
-            "action": "historical_data",
-        }
-
-        return headers, params
-
-    def _calculate_intervals(self, from_date, to_date):
-        intervals = list()
-
-        while True:
-            diff = to_date.year - from_date.year
-
-            if diff > 19:
-                intervals.append(
-                    {
-                        "from": from_date.strftime("%m/%d/%Y"),
-                        "to": from_date.replace(year=from_date.year + 19).strftime(
-                            "%m/%d/%Y"
-                        ),
-                    }
-                )
-
-                from_date = from_date.replace(year=from_date.year + 19) + timedelta(
-                    days=1
-                )
-            else:
-                intervals.append(
-                    {
-                        "from": from_date.strftime("%m/%d/%Y"),
-                        "to": to_date.strftime("%m/%d/%Y"),
-                    }
-                )
-
-                break
-
-        return intervals
-
-    def _data_retrieval(self, product, headers, params):
-        has_volume = (
-            True
-            if product
-            in ["stocks", "etfs", "indices", "cryptos", "commodities", "fxfutures"]
-            else False
-        )
-        has_change_pct = True  # Every financial product has it
-
-        url = "https://www.investing.com/instruments/HistoricalDataAjax"
-
-        req = http.post(url, headers=headers, data=params)
-
-        if req.status_code != 200:
-            raise ConnectionError(
-                f"ERR#0015: error {req.status_code}, try again later."
-            )
-
-        root_ = fromstring(req.text)
-        path_ = root_.xpath(".//table[@id='curr_table']/tbody/tr")
-
-        if not path_:
-            raise RuntimeError("ERR#0004: data retrieval error while scraping.")
-
-        results = list()
-
-        for elements_ in path_:
-            info = []
-
-            for nested_ in elements_.xpath(".//td"):
-                val = (
-                    nested_.get("data-real-value")
-                    if nested_.get("data-real-value") is not None
-                    else nested_.text_content()
-                )
-                if val == "No results found":
-                    raise IndexError("ERR#0033: information unavailable or not found.")
-                info.append(val)
-
-            result = {
-                "Date": datetime.strptime(
-                    str(
-                        datetime.fromtimestamp(
-                            int(info[0]), tz=pytz.timezone("GMT")
-                        ).date()
-                    ),
-                    "%Y-%m-%d",
-                ),
-                "Open": float(info[2].replace(",", "")),
-                "High": float(info[3].replace(",", "")),
-                "Low": float(info[4].replace(",", "")),
-                "Close": float(info[1].replace(",", "")),
-            }
-
-            if has_volume and has_change_pct:
-                result["Volume"] = int(info[5])
-                result["Change Pct"] = float(info[6].replace(",", "").replace("%", ""))
-
-            if not has_volume and has_change_pct:
-                result["Change Pct"] = float(info[5].replace(",", "").replace("%", ""))
-
-            results.append(result)
-
-        return results[::-1]
+        return [{column: row[column] for column in columns} for row in rows[::-1]]
 
     def _convert2df(self):
         self.data = pd.DataFrame(self.data)
