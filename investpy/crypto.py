@@ -5,11 +5,11 @@ import json
 from datetime import datetime
 
 import pandas as pd
-import pkg_resources
 from investpy.utils import http
 from lxml.html import fromstring
 from unidecode import unidecode
 
+from .utils.resources import resource_exists, resource_filename
 from .data.crypto_data import cryptos_as_df, cryptos_as_dict, cryptos_as_list
 from .utils.data import Data
 from .utils.history import fetch, fetch_recent
@@ -219,9 +219,9 @@ def get_crypto_recent_data(crypto, as_json=False, order="ascending", interval="D
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "cryptos.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         cryptos = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -428,9 +428,9 @@ def get_crypto_historical_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "cryptos.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         cryptos = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -557,9 +557,9 @@ def get_crypto_information(crypto, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "cryptos.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         cryptos = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -917,9 +917,9 @@ def search_cryptos(by, value):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "cryptos.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         cryptos = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:

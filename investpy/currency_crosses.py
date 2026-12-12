@@ -7,11 +7,11 @@ from datetime import datetime
 from random import sample
 
 import pandas as pd
-import pkg_resources
 from investpy.utils import http
 from lxml.html import fromstring
 from unidecode import unidecode
 
+from .utils.resources import resource_exists, resource_filename
 from .data.currency_crosses_data import (
     available_currencies_as_list,
     currency_crosses_as_df,
@@ -292,9 +292,9 @@ def get_currency_cross_recent_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "currency_crosses.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         currency_crosses = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -507,9 +507,9 @@ def get_currency_cross_historical_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "currency_crosses.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         currency_crosses = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -642,9 +642,9 @@ def get_currency_cross_information(currency_cross, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "currency_crosses.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         currency_crosses = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -956,9 +956,9 @@ def search_currency_crosses(by, value):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "currency_crosses.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         currency_crosses = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:

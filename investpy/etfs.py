@@ -6,11 +6,11 @@ import warnings
 from datetime import datetime
 
 import pandas as pd
-import pkg_resources
 from investpy.utils import http
 from lxml.html import fromstring
 from unidecode import unidecode
 
+from .utils.resources import resource_exists, resource_filename
 from .data.etfs_data import (
     etf_countries_as_list,
     etfs_as_df,
@@ -283,9 +283,9 @@ def get_etf_recent_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "etfs.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         etfs = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -598,9 +598,9 @@ def get_etf_historical_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "etfs.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         etfs = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -833,9 +833,9 @@ def get_etf_information(etf, country, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "etfs.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         etfs = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -1012,9 +1012,9 @@ def get_etfs_overview(country, as_json=False, n_results=100):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "etfs.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         etfs = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -1170,9 +1170,9 @@ def search_etfs(by, value):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "etfs.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         etfs = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:

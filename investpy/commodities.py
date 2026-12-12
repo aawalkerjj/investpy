@@ -6,11 +6,11 @@ import warnings
 from datetime import datetime
 
 import pandas as pd
-import pkg_resources
 from investpy.utils import http
 from lxml.html import fromstring
 from unidecode import unidecode
 
+from .utils.resources import resource_exists, resource_filename
 from .data.commodities_data import (
     commodities_as_df,
     commodities_as_dict,
@@ -268,9 +268,9 @@ def get_commodity_recent_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "commodities.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         commodities = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -511,9 +511,9 @@ def get_commodity_historical_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "commodities.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         commodities = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -676,9 +676,9 @@ def get_commodity_information(commodity, country=None, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "commodities.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         commodities = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -881,9 +881,9 @@ def get_commodities_overview(group, as_json=False, n_results=100):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "commodities.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         commodities = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -1031,9 +1031,9 @@ def search_commodities(by, value):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "commodities.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         commodities = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:

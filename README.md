@@ -32,7 +32,7 @@ investpy to be one of the most consistent packages when it comes to financial da
 
 ## :hammer_and_wrench: Installation
 
-To get this package working you will need to **install it via pip** (with a Python 3.6 version or higher) on the terminal by typing:
+To get this package working you will need to **install it via pip** (with Python 3.9 or higher) on the terminal by typing:
 
 ``$ pip install investpy``
 

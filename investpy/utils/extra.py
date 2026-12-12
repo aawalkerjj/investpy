@@ -4,8 +4,8 @@
 import random
 
 import pandas as pd
-import pkg_resources
 
+from .resources import resource_exists, resource_filename
 from . import constant as cst
 
 
@@ -27,9 +27,9 @@ def resource_to_data(path_to_data):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", path_to_data))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         data = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:

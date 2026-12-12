@@ -35,8 +35,6 @@ setup(
     classifiers=[
         "Development Status :: 4 - Beta",
         "Programming Language :: Python :: 3 :: Only",
-        "Programming Language :: Python :: 3.7",
-        "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
         "License :: OSI Approved :: MIT License",
         "Intended Audience :: Developers",
@@ -45,7 +43,7 @@ setup(
         "Topic :: Scientific/Engineering :: Information Analysis",
         "Topic :: Software Development :: Libraries"
     ],
-    python_requires='>=3.7',
+    python_requires='>=3.9',
     extras_require={
         "tests": requirements(filename='requirements/tests-requirements.txt'),
         "docs": requirements(filename='requirements/docs-requirements.txt')

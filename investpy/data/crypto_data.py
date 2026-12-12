@@ -4,8 +4,9 @@
 import json
 
 import pandas as pd
-import pkg_resources
 from unidecode import unidecode
+
+from ..utils.resources import resource_exists, resource_filename
 
 
 def cryptos_as_df():
@@ -36,9 +37,9 @@ def cryptos_as_df():
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "cryptos.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         cryptos = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -83,9 +84,9 @@ def cryptos_as_list():
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "cryptos.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         cryptos = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -144,9 +145,9 @@ def cryptos_as_dict(columns=None, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "cryptos.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         cryptos = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:

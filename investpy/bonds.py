@@ -6,11 +6,11 @@ import re
 from datetime import datetime
 
 import pandas as pd
-import pkg_resources
 from investpy.utils import http
 from lxml.html import fromstring
 from unidecode import unidecode
 
+from .utils.resources import resource_exists, resource_filename
 from .data.bonds_data import (
     bond_countries_as_list,
     bonds_as_df,
@@ -250,9 +250,9 @@ def get_bond_recent_data(bond, as_json=False, order="ascending", interval="Daily
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "bonds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         bonds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -442,9 +442,9 @@ def get_bond_historical_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "bonds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         bonds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -557,9 +557,9 @@ def get_bond_information(bond, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "bonds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         bonds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -740,9 +740,9 @@ def get_bonds_overview(country, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "bonds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         bonds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -886,9 +886,9 @@ def search_bonds(by, value):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "bonds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         bonds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:

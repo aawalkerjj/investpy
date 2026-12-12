@@ -2,7 +2,6 @@
 # See LICENSE for details.
 
 import pandas as pd
-import pkg_resources
 from investpy.utils import http
 from lxml.html import fromstring
 from unidecode import unidecode

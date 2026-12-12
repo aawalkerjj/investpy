@@ -5,11 +5,11 @@ import json
 from datetime import datetime
 
 import pandas as pd
-import pkg_resources
 from investpy.utils import http
 from lxml.html import fromstring
 from unidecode import unidecode
 
+from .utils.resources import resource_exists, resource_filename
 from .data.funds_data import (
     fund_countries_as_list,
     funds_as_df,
@@ -259,9 +259,9 @@ def get_fund_recent_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "funds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         funds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -475,9 +475,9 @@ def get_fund_historical_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "funds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         funds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -608,9 +608,9 @@ def get_fund_information(fund, country, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "funds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         funds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -789,9 +789,9 @@ def get_funds_overview(country, as_json=False, n_results=100):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "funds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         funds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -954,9 +954,9 @@ def search_funds(by, value):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "funds.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         funds = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:

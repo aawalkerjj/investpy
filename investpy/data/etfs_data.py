@@ -4,9 +4,9 @@
 import json
 
 import pandas as pd
-import pkg_resources
 from unidecode import unidecode
 
+from ..utils.resources import resource_exists, resource_filename
 from ..utils import constant as cst
 
 
@@ -44,9 +44,9 @@ def etfs_as_df(country=None):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "etfs.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         etfs = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -111,9 +111,9 @@ def etfs_as_list(country=None):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "etfs.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         etfs = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -189,9 +189,9 @@ def etfs_as_dict(country=None, columns=None, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "etfs.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         etfs = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:

@@ -5,11 +5,11 @@ import json
 from datetime import datetime
 
 import pandas as pd
-import pkg_resources
 from investpy.utils import http
 from lxml.html import fromstring
 from unidecode import unidecode
 
+from .utils.resources import resource_exists, resource_filename
 from .data.indices_data import (
     index_countries_as_list,
     indices_as_df,
@@ -258,9 +258,9 @@ def get_index_recent_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "indices.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         indices = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -473,9 +473,9 @@ def get_index_historical_data(
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "indices.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         indices = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -606,9 +606,9 @@ def get_index_information(index, country, as_json=False):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "indices.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         indices = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -777,9 +777,9 @@ def get_indices_overview(country, as_json=False, n_results=100):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "indices.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         indices = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
@@ -932,9 +932,9 @@ def search_indices(by, value):
 
     resource_package = "investpy"
     resource_path = "/".join(("resources", "indices.csv"))
-    if pkg_resources.resource_exists(resource_package, resource_path):
+    if resource_exists(resource_package, resource_path):
         indices = pd.read_csv(
-            pkg_resources.resource_filename(resource_package, resource_path),
+            resource_filename(resource_package, resource_path),
             keep_default_na=False,
         )
     else:
